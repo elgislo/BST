@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BST0108 · Hormónakortið: Kerfi, líffæri og boðefni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: #0d1330;
+    color: #e8eaf6;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  .board {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 24px 36px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .c {
+    background: #1a2250;
+    border: 1px solid #2e3a78;
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .i {
+    background: #121a40;
+    border: 1px solid #28346e;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .t {
+    margin: 0;
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #ffffff;
+    line-height: 1.08;
+  }
+  .st {
+    margin: 4px 0 0;
+    font-size: 19px;
+    font-weight: 600;
+    color: #c4b5fd;
+  }
+  .s { color: #b8bce0; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #121a40;
+    border: 1px solid #3b4a94;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #c4b5fd;
+  }
+  .hdr-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: end;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .f-btn {
+    appearance: none;
+    border: 1px solid #34438a;
+    background: #121a40;
+    color: #e8eaf6;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .f-btn:hover {
+    border-color: #c4b5fd;
+    transform: translateY(-1px);
+  }
+  .f-btn.active {
+    background: #312e81;
+    border-color: #c4b5fd;
+    color: #ffffff;
+    box-shadow: 0 0 0 1px #c4b5fd;
+  }
+
+  /* 3-column pairing grid */
+  .map-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.45fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .col-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #2e3a78;
+  }
+  .col-hdr h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #ffffff;
+  }
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hormone-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .node-btn {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    background: #121a40;
+    border: 1.5px solid #2c3875;
+    border-radius: 11px;
+    padding: 10px 12px;
+    color: #e8eaf6;
+    font: inherit;
+    cursor: pointer;
+    transition: transform .13s ease, border-color .15s ease, background .15s ease, opacity .15s ease, box-shadow .15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .node-btn:hover {
+    border-color: #a5b4fc;
+    transform: translateY(-1px);
+  }
+  .node-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: #9ba5d8;
+    line-height: 1.35;
+  }
+  .node-btn.dimmed {
+    opacity: 0.32;
+  }
+  .node-btn.linked {
+    background: #1e2963;
+    border-color: #7dd3fc;
+    opacity: 1;
+  }
+  .node-btn.selected {
+    background: #28357a;
+    border-color: #fde68a;
+    box-shadow: 0 0 0 2px rgba(253, 230, 138, 0.35);
+    opacity: 1;
+  }
+  .node-btn.selected .node-title {
+    color: #fde68a;
+  }
+  .node-btn.hidden-by-filter {
+    display: none;
+  }
+
+  /* Context Mirror */
+  .ctx-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .ctx-box {
+    background: #121a40;
+    border: 1px solid #2e3a78;
+    border-radius: 12px;
+    padding: 14px 16px;
+    border-top: 4px solid #c4b5fd;
+  }
+  .ctx-lbl {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .ctx-txt {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #eef2ff;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .rel-chip {
+    appearance: none;
+    background: #1a2250;
+    border: 1px solid #4353a3;
+    color: #ddd6fe;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rel-chip:hover {
+    border-color: #fde68a;
+    color: #fde68a;
+  }
+
+  /* Practice section */
+  .bottom-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .q-opt {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    background: #121a40;
+    border: 1.5px solid #34438a;
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: #e8eaf6;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .q-opt:hover { border-color: #86efac; }
+  .q-opt.ok { background: #14532d; border-color: #86efac; color: #fff; font-weight: 600; }
+  .q-opt.bad { background: #7f1d1d; border-color: #fca5a5; color: #fff; }
+  .act-btn {
+    appearance: none;
+    background: #7c3aed;
+    border: 1px solid #a78bfa;
+    color: #fff;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 9px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .act-btn:hover { background: #6d28d9; }
+
+  @media (max-width: 1100px) {
+    .map-grid { grid-template-columns: minmax(0, 1fr); }
+    .hdr-split, .ctx-grid, .bottom-split { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .board { padding: 14px 14px 40px; }
+    .t { font-size: 32px; }
+    .hormone-list { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <span class="pill">BST0108 · Lífeðlisfræði</span>
+    <span class="pill" style="color:#7dd3fc;border-color:#38bdf8">Innkirtla- og líffærakerfi</span>
+    <span class="pill" style="color:#fde68a;border-color:#fbbf24">Gagnvirkt pörunarkort</span>
+  </div>
+
+  <div class="hdr-split">
+    <div>
+      <h1 class="t">Hormónakortið</h1>
+      <p class="st">Kerfi, líffæri og boðefni í réttu samhengi</p>
+      <p class="s" style="margin:6px 0 0;font-size:14px">Smelltu á hvaða <b style="color:#fff">kerfi</b>, <b style="color:#fff">líffæri</b> eða <b style="color:#fff">hormón</b> sem er — tengdar einingar lýsast upp og samhengið birtist hér fyrir neðan.</p>
+    </div>
+    <div class="c" style="font-size:14.5px;line-height:1.5">
+      Hormón eru efnafræðilegir sendiboðar sem berast með blóðinu að markfrumum með rétta viðtaka. Sum hormón koma úr klassískum <b style="color:#c4b5fd">innkirtlum</b> (t.d. heiladingli, skjaldkirtli og nýrnahettum), en önnur myndast í <b style="color:#7dd3fc">hjarta, nýrum, meltingarvegi og kynkirtlum</b>.
+    </div>
+  </div>
+
+  <!-- Theme filters -->
+  <div class="c" style="padding:14px 18px">
+    <div class="filter-bar" id="themeFilters">
+      <span style="font-size:13px;font-weight:700;color:#b8bce0;margin-right:4px">Sía eftir þema:</span>
+      <button type="button" class="f-btn active" data-theme="all">Öll kerfi og hormón</button>
+      <button type="button" class="f-btn" data-theme="stjorn">Stjórnstöð (undirstúka &amp; heiladingull)</button>
+      <button type="button" class="f-btn" data-theme="efnaskipti">Efnaskipti, orka &amp; álag</button>
+      <button type="button" class="f-btn" data-theme="vokvi">Vökvi, salt &amp; blóðþrýstingur</button>
+      <button type="button" class="f-btn" data-theme="kalk">Kalkjafnvægi &amp; blóðmyndun</button>
+      <button type="button" class="f-btn" data-theme="melting">Meltingarkerfið</button>
+      <button type="button" class="f-btn" data-theme="aexlun">Æxlun &amp; meðganga</button>
+    </div>
+  </div>
+
+  <!-- Context Mirror -->
+  <div class="c" id="contextPanel" style="border-color:#fde68a">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <span id="ctxKindBadge" class="pill" style="color:#fde68a;border-color:#fde68a;margin-bottom:6px">Valið hormón</span>
+        <h2 id="ctxTitle" style="margin:4px 0 0;font-size:24px;color:#ffffff">Insúlín</h2>
+      </div>
+      <div id="ctxTags" class="chip-row" style="margin-top:0"></div>
+    </div>
+
+    <div class="ctx-grid">
+      <div class="ctx-box" style="border-top-color:#7dd3fc">
+        <div class="ctx-lbl" style="color:#7dd3fc">1 · Uppruni og kerfi</div>
+        <div id="ctxOrigin" class="ctx-txt"></div>
+      </div>
+      <div class="ctx-box" style="border-top-color:#fca5a5">
+        <div class="ctx-lbl" style="color:#fca5a5">2 · Marklíffæri og verkun</div>
+        <div id="ctxAction" class="ctx-txt"></div>
+      </div>
+      <div class="ctx-box" style="border-top-color:#86efac">
+        <div class="ctx-lbl" style="color:#86efac">3 · Samhengi og jafnvægi</div>
+        <div id="ctxContext" class="ctx-txt"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="s" style="font-size:12.5px;font-weight:700">Tengt á kortinu (smelltu til að hoppa):</span>
+      <div id="ctxLinks" class="chip-row" style="margin-top:0"></div>
+    </div>
+  </div>
+
+  <!-- 3-Column Pairing Map -->
+  <div class="map-grid">
+    <!-- Column 1: Systems -->
+    <div class="c">
+      <div class="col-hdr">
+        <h2 style="color:#c4b5fd">1 · Kerfi / stjórnsvið</h2>
+        <span class="s" style="font-size:12px" id="sysCount"></span>
+      </div>
+      <div class="item-list" id="sysList"></div>
+    </div>
+
+    <!-- Column 2: Organs / Glands -->
+    <div class="c">
+      <div class="col-hdr">
+        <h2 style="color:#7dd3fc">2 · Líffæri / kirtill</h2>
+        <span class="s" style="font-size:12px" id="orgCount"></span>
+      </div>
+      <div class="item-list" id="orgList"></div>
+    </div>
+
+    <!-- Column 3: Hormones -->
+    <div class="c">
+      <div class="col-hdr">
+        <h2 style="color:#fde68a">3 · Hormón</h2>
+        <span class="s" style="font-size:12px" id="horCount"></span>
+      </div>
+      <div class="hormone-list" id="horList"></div>
+    </div>
+  </div>
+
+  <!-- Bottom: Mnemonics + Interactive Matching Quiz -->
+  <div class="bottom-split">
+    <div class="c">
+      <h2 style="color:#a5f3fc;margin:0 0 10px">Minnislyklar til að para saman rétt</h2>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="i" style="border-left:4px solid #c4b5fd">
+          <b style="color:#c4b5fd">Undirstúka → Framhluti heiladinguls (6 hormón):</b>
+          <div class="s" style="font-size:13.5px;margin-top:3px">Undirstúkan sendir losunar- og hömluhormón um portæðakerfið til framhlutans, sem stýrir vexti (<b>GH</b>), mjólkurmyndun (<b>PRL</b>), skjaldkirtli (<b>TSH</b>), nýrnahettuberki (<b>ACTH</b>) og kynkirtlum (<b>FSH, LH</b>).</div>
+        </div>
+        <div class="i" style="border-left:4px solid #7dd3fc">
+          <b style="color:#7dd3fc">Undirstúka → Afturhluti heiladinguls (2 hormón):</b>
+          <div class="s" style="font-size:13.5px;margin-top:3px"><b>ADH</b> og <b>oxýtósín</b> eru framleidd í undirstúkunni en geymd og losuð úr afturhluta heiladinguls (taugaendunum).</div>
+        </div>
+        <div class="i" style="border-left:4px solid #86efac">
+          <b style="color:#86efac">Þríeykið í blóðþrýstingi og vökva:</b>
+          <div class="s" style="font-size:13.5px;margin-top:3px"><b>Renín</b> (nýru) → <b>angíótensín II</b> → <b>aldósterón</b> (nýrnahettubörkur) og <b>ADH</b> hækka vökva og blóðþrýsting; <b>ANP</b> (hjarta) vinnur á móti og lækkar þrýsting.</div>
+        </div>
+        <div class="i" style="border-left:4px solid #fca5a5">
+          <b style="color:#fca5a5">Andstæð pör í jafnvægi:</b>
+          <div class="s" style="font-size:13.5px;margin-top:3px"><b>Insúlín</b> (lækkar blóðsykur) ↔ <b>Glúkagon</b> (hækkar blóðsykur) · <b>Kalsítónín</b> (lækkar Ca²⁺ í blóði) ↔ <b>PTH</b> (hækkar Ca²⁺ í blóði).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="c" style="border-color:#86efac">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <h2 style="color:#86efac;margin:0">Pörunarpróf · Hvað passar saman?</h2>
+        <span id="qCounter" class="pill" style="color:#86efac;border-color:#86efac">1 / 8</span>
+      </div>
+      <p id="qPrompt" style="margin:0 0 12px;font-size:15px;font-weight:700;color:#ffffff;line-height:1.4"></p>
+      <div id="qOptions" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="qFeedback" class="i" style="display:none;margin-top:12px;font-size:13.5px;line-height:1.45"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+        <span id="qScore" class="s" style="font-size:13px;font-weight:700">Stig: 0</span>
+        <button type="button" id="qNextBtn" class="act-btn">Næsta spurning →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SYSTEMS = [
+  {
+    id: "sys_hypo_pit",
+    name: "Innkirtlakerfi · Stjórnás (undirstúka og heiladingull)",
+    sub: "Tengir taugakerfi og innkirtlakerfi",
+    themes: ["stjorn", "efnaskipti", "vokvi", "aexlun"],
+    origin: "Undirstúka (hypothalamus) og heiladingull (hypophysis: framhluti og afturhluti) í heila.",
+    action: "Stýrir starfsemi annarra innkirtla (skjaldkirtils, nýrnahettubarkar og kynkirtla) ásamt vexti, vatnsjafnvægi, fæðingu og brjóstagjöf.",
+    context: "Neikvæð afturvirkni heldur hormónagildum í jafnvægi, nema í jákvæðri afturvirkni við egglos (LH-toppur), fæðingu og mjólkurlosun (oxýtósín)."
+  },
+  {
+    id: "sys_metab_stress",
+    name: "Innkirtlakerfi · Efnaskipti, orka og streita",
+    sub: "Skjaldkirtill, bris, nýrnahettur og heilaköngull",
+    themes: ["efnaskipti", "kalk"],
+    origin: "Skjaldkirtill, innkirtilhluti briss (Langerhans-eyjar), nýrnahettur (börkur og mergur) og heilaköngull.",
+    action: "Stjórnar grunnefnaskiptum, nýtingu glúkósa, hröðu streituviðbragði (fight or flight), langtímastreitu og dægursveiflu.",
+    context: "Insúlín og glúkagon halda blóðsykri stöðugum með neikvæðri afturvirkni; adrenalín/nóradrenalín sjá um bráða svörun en kortisól um lengra álag."
+  },
+  {
+    id: "sys_cardio_renal",
+    name: "Hjarta-, æða- og þvagkerfi",
+    sub: "Blóðþrýstingur, vökvi, sölt og rauðkorn",
+    themes: ["vokvi", "kalk"],
+    origin: "Nýru, hjarta (gáttir), nýrnahettubörkur og afturhluti heiladinguls.",
+    action: "Stillir blóðrúmmál, æðaviðnám, natríum- og vatnsendursog, virkjun D-vítamíns og myndun rauðra blóðkorna.",
+    context: "Þegar blóðþrýstingur lækkar virkjast RAAS-kerfið (renín → angíótensín II → aldósterón) og ADH; þegar þrýstingur og teygja í gáttum hækkar losnar ANP."
+  },
+  {
+    id: "sys_calcium",
+    name: "Stoðkerfi og kalkjafnvægi",
+    sub: "Bein, nýru og smáþarmar",
+    themes: ["kalk"],
+    origin: "Kalkkirtlar (parathyroid), C-frumur skjaldkirtils og nýru (kalsítríól).",
+    action: "Heldur styrk kalsíumjóna (Ca²⁺) í blóði innan þröngra marka fyrir taugaboð, vöðvasamdrátt, blóðstorknun og beinabyggingu.",
+    context: "PTH og kalsítríól hækka Ca²⁺ í blóði þegar það lækkar, en kalsítónín lækkar Ca²⁺ þegar það hækkar (neikvæð afturvirkni)."
+  },
+  {
+    id: "sys_digestive",
+    name: "Meltingarkerfið",
+    sub: "Magi og skeifugörn (smáþarmar)",
+    themes: ["melting"],
+    origin: "Innkirtlafrumur í slímhúð maga (G-frumur) og skeifugarnar (S- og CCK-frumur).",
+    action: "Samhæfir magasýruseyti, magahreyfingar, losun bíkarbónats og ensíma frá brisi og samdrátt gallblöðru.",
+    context: "Sýrustig og næringarefni í skeifugörn ráða ferðinni: súrt mauk örvar sekretín (bíkarbónat), en fita og prótein örva CCK (ensím og gall)."
+  },
+  {
+    id: "sys_repro",
+    name: "Æxlunarkerfið",
+    sub: "Eggjastokkar, eistu og fylgja",
+    themes: ["aexlun"],
+    origin: "Eggjastokkar, eistu og fylgja (placenta) á meðgöngu.",
+    action: "Stýrir þroska kynfrumna (egg- og sáðmyndun), kynsvipkennum, tíðahringnum og viðhaldi meðgöngu.",
+    context: "Undirstúka (GnRH) og framhluti heiladinguls (FSH og LH) stýra kynkirtlunum með afturvirkni sem breytist í jákvæða afturvirkni rétt fyrir egglos."
+  }
+];
+
+const ORGANS = [
+  {
+    id: "org_hypo",
+    name: "Undirstúka (hypothalamus)",
+    sub: "Yfirstjórnstöð í heila",
+    sys: ["sys_hypo_pit", "sys_cardio_renal", "sys_repro"],
+    themes: ["stjorn", "vokvi", "aexlun"],
+    origin: "hluti millitheilans (diencephalon), staðsett rétt ofan við heiladingul.",
+    action: "Myndar losunar- og hömluhormón fyrir framhluta heiladinguls auk ADH og oxýtósíns sem flytjast niður í afturhlutann.",
+    context: "Tengir saman taugakerfið og innkirtlakerfið og túlkar boð um hita, osmósu, streitu og hormónastyrk í blóði."
+  },
+  {
+    id: "org_pit_ant",
+    name: "Framhluti heiladinguls",
+    sub: "Adenohypophysis · 6 hormón",
+    sys: ["sys_hypo_pit", "sys_metab_stress", "sys_repro"],
+    themes: ["stjorn", "efnaskipti", "aexlun"],
+    origin: "Kirtilvefur í fremri hluta heiladinguls, tengdur undirstúku um portæðakerfi.",
+    action: "Seytir GH, TSH, ACTH, FSH, LH og prólaktíni (PRL) út í blóðrásina.",
+    context: "Flest hormón framhlutans eru stýrihormón sem örva aðra innkirtla til vaxtar og hormónamyndunar."
+  },
+  {
+    id: "org_pit_post",
+    name: "Afturhluti heiladinguls",
+    sub: "Neurohypophysis · geymir og losar 2 hormón",
+    sys: ["sys_hypo_pit", "sys_cardio_renal", "sys_repro"],
+    themes: ["stjorn", "vokvi", "aexlun"],
+    origin: "Taugaendar frá undirstúku í aftari hluta heiladinguls.",
+    action: "Losar ADH (vasópressín) og oxýtósín út í blóðrásina þegar taugaboð berast frá undirstúku.",
+    context: "Framleiðir ekki hormónin sjálfur heldur geymir þau og losar þau eftir þörfum líkamans."
+  },
+  {
+    id: "org_pineal",
+    name: "Heilaköngull (pineal gland)",
+    sub: "Dægursveifla og myrkur",
+    sys: ["sys_metab_stress"],
+    themes: ["stjorn", "efnaskipti"],
+    origin: "Lítill kirtill í millitheila.",
+    action: "Seytir melatóníni í myrkri og styður við svefn- og vökutakt líkamans.",
+    context: "Birta á sjónhimnu hamlar losun melatóníns en myrkur eykur hana; magnið er mest hjá börnum og minnkar með aldri."
+  },
+  {
+    id: "org_thyroid",
+    name: "Skjaldkirtill (thyroid)",
+    sub: "T3/T4 og kalsítónín",
+    sys: ["sys_metab_stress", "sys_calcium"],
+    themes: ["efnaskipti", "kalk"],
+    origin: "Fiðrildislaga kirtill framan á hálsi neðan við barkakýli.",
+    action: "Búfrumur mynda T3 og T4 (grunnefnaskipti og hiti), en C-frumur mynda kalsítónín (lækkar Ca²⁺ í blóði).",
+    context: "T3 og T4 krefjast joðs og eru stýrð af TSH; kalsítónín bregst beint við háu kalsíumi í blóði."
+  },
+  {
+    id: "org_parathyroid",
+    name: "Kalkkirtlar (parathyroid)",
+    sub: "4 litlir kirtlar aftan á skjaldkirtli",
+    sys: ["sys_calcium"],
+    themes: ["kalk"],
+    origin: "Fjórir smáir kirtlar á bakhlið skjaldkirtils.",
+    action: "Seyta kalkkirtilshormóni (PTH) sem hækkar styrk Ca²⁺ í blóði.",
+    context: "PTH örvar beinátfrumur, eykur endursog Ca²⁺ í nýrum og örvar myndun kalsítríóls."
+  },
+  {
+    id: "org_pancreas",
+    name: "Bris (innkirtilhluti · 2%)",
+    sub: "Langerhans-eyjar: alfa- og beta-frumur",
+    sys: ["sys_metab_stress"],
+    themes: ["efnaskipti"],
+    origin: "Langerhans-eyjar í brisinu (2% af massa brissins; hin 98% eru útkirtill fyrir meltingu).",
+    action: "Beta-frumur seyta insúlíni (lækkar blóðsykur) og alfa-frumur seyta glúkagoni (hækkar blóðsykur).",
+    context: "Stýra blóðsykri í jafnvægi milli máltíða og eftir máltíð með neikvæðri afturvirkni."
+  },
+  {
+    id: "org_adrenal_cortex",
+    name: "Nýrnahettubörkur (adrenal cortex)",
+    sub: "Ytra lag · sterahormón",
+    sys: ["sys_metab_stress", "sys_cardio_renal"],
+    themes: ["efnaskipti", "vokvi"],
+    origin: "Ytra lag nýrnahetta ofan á hvoru nýra.",
+    action: "Myndar aldósterón (salt- og vatnsjafnvægi) og kortisól (langtímastreita og orkubúskapur).",
+    context: "Aldósterón stýrist aðallega af RAAS og K⁺ í blóði, en kortisól stýrist af ACTH frá framhluta heiladinguls."
+  },
+  {
+    id: "org_adrenal_medulla",
+    name: "Nýrnahettumergur (adrenal medulla)",
+    sub: "Innri kjarni · bráðaviðbragð",
+    sys: ["sys_metab_stress"],
+    themes: ["efnaskipti"],
+    origin: "Innri hluti nýrnahetta; virkar eins og sérhæfður hnoðataugahnoði í driftaugakerfinu.",
+    action: "Losar adrenalín (~80%) og nóradrenalín (~20%) beint út í blóðrásina á sekúndum.",
+    context: "Magnar hröð streituviðbrögð: hraðari hjartsláttur, berkjuvíkkun og hærri blóðsykur."
+  },
+  {
+    id: "org_kidney",
+    name: "Nýru (renes)",
+    sub: "Renín, EPO og kalsítríól",
+    sys: ["sys_cardio_renal", "sys_calcium"],
+    themes: ["vokvi", "kalk"],
+    origin: "Nýrun í aftanverðu kviðarholi.",
+    action: "Seyta reníni (blóðþrýstingur), EPO (rauðkornamyndun) og virkja D-vítamín í kalsítríól (kalsíumupptaka).",
+    context: "Nýrun eru ekki bara útskilnaðarlíffæri heldur lykilinnkirtlar fyrir blóðþrýsting, súrefnisflutning og kalkjafnvægi."
+  },
+  {
+    id: "org_heart",
+    name: "Hjarta (gáttir)",
+    sub: "ANP · lækkar blóðþrýsting",
+    sys: ["sys_cardio_renal"],
+    themes: ["vokvi"],
+    origin: "Vöðvafrumur í gáttum hjartans.",
+    action: "Seyta ANP þegar blóðrúmmál og teygja á gáttaveggjum verður of mikil.",
+    context: "ANP eykur útskilnað Na⁺ og vatns í nýrum og vinnur gegn RAAS-kerfinu til að lækka blóðþrýsting."
+  },
+  {
+    id: "org_gi",
+    name: "Magi og skeifugörn",
+    sub: "Gastrín, sekretín og CCK",
+    sys: ["sys_digestive"],
+    themes: ["melting"],
+    origin: "Innkirtlafrumur í slímhúð maga og efsta hluta smáþarma (skeifugörn).",
+    action: "Seyta gastríni (magasýra og hreyfing), sekretíni (bíkarbónat frá brisi) og CCK (ensím frá brisi og galllosun).",
+    context: "Stýrir meltingarhraða og sýrustigi í skeifugörn svo ensím brissins geti unnið."
+  },
+  {
+    id: "org_gonads",
+    name: "Kynkirtlar (eggjastokkar & eistu) og fylgja",
+    sub: "Estrógen, prógesterón, testósterón og hCG",
+    sys: ["sys_repro"],
+    themes: ["aexlun"],
+    origin: "Eggjastokkar hjá konum, eistu hjá körlum og fylgja á meðgöngu.",
+    action: "Mynda estrógen, prógesterón, testósterón og hCG.",
+    context: "Stýra þroska kynfrumna, tíðahring, kynsvipkennum og viðhaldi legslímhúðar á meðgöngu."
+  }
+];
+
+const HORMONES = [
+  {
+    id: "h_gh",
+    name: "Vaxtarhormón (GH)",
+    sub: "Framhluti heiladinguls",
+    sys: ["sys_hypo_pit"],
+    orgs: ["org_pit_ant", "org_hypo"],
+    themes: ["stjorn", "efnaskipti"],
+    origin: "Framhluti heiladinguls (stýrt af GHRH og GHIH frá undirstúku).",
+    action: "Örvar vöxt beina, brjósks og vöðva (m.a. með IGF-1 frá lifur) og eykur próteinmyndun og fituniðurbrot.",
+    context: "Seytist í bylgjum, mest í djúpum svefni; ofseyting í bernsku veldur risavexti en eftir vaxtarlok ægismæði (acromegaly)."
+  },
+  {
+    id: "h_tsh",
+    name: "TSH (skjaldkirtilsstýrihormón)",
+    sub: "Framhluti heiladinguls",
+    sys: ["sys_hypo_pit", "sys_metab_stress"],
+    orgs: ["org_pit_ant", "org_thyroid"],
+    themes: ["stjorn", "efnaskipti"],
+    origin: "Framhluti heiladinguls (örvað af TRH frá undirstúku).",
+    action: "Örvar skjaldkirtilinn til að mynda og losa T3 og T4 út í blóðið.",
+    context: "Þegar T3/T4 hækka í blóði hamla þau bæði undirstúku (TRH) og framhluta heiladinguls (TSH) með neikvæðri afturvirkni."
+  },
+  {
+    id: "h_acth",
+    name: "ACTH (nýrnahettubarkarstýrihormón)",
+    sub: "Framhluti heiladinguls",
+    sys: ["sys_hypo_pit", "sys_metab_stress"],
+    orgs: ["org_pit_ant", "org_adrenal_cortex"],
+    themes: ["stjorn", "efnaskipti"],
+    origin: "Framhluti heiladinguls (örvað af CRH frá undirstúku).",
+    action: "Örvar nýrnahettubörkinn til að mynda og losa kortisól.",
+    context: "Hluti af HPA-streituásnum (undirstúka → heiladingull → nýrnahettubörkur) við lengra álag."
+  },
+  {
+    id: "h_prl",
+    name: "Prólaktín (PRL)",
+    sub: "Framhluti heiladinguls",
+    sys: ["sys_hypo_pit", "sys_repro"],
+    orgs: ["org_pit_ant", "org_hypo"],
+    themes: ["stjorn", "aexlun"],
+    origin: "Framhluti heiladinguls (hamlað af dópamíni/PIH frá undirstúku, örvað af PRH).",
+    action: "Örvar mjólkurmyndun í mjólkurkirtlum brjósta eftir fæðingu.",
+    context: "Sog barns við brjóst eykur losun prólaktíns; oxýtósín sér hins vegar um að sprauta mjólkinni út."
+  },
+  {
+    id: "h_fsh_lh",
+    name: "FSH og LH (kynstýrihormón)",
+    sub: "Framhluti heiladinguls",
+    sys: ["sys_hypo_pit", "sys_repro"],
+    orgs: ["org_pit_ant", "org_gonads"],
+    themes: ["stjorn", "aexlun"],
+    origin: "Framhluti heiladinguls (örvað af GnRH frá undirstúku).",
+    action: "Hjá konum: FSH þroskar eggbú (estrógen); LH-toppur veldur egglosi og myndar gulbú (prógesterón). Hjá körlum: FSH styður sáðmyndun og LH örvar testósterón.",
+    context: "Tengja heiladingul við eggjastokka og eistu; stjórna bæði tíðahring og frjósemi."
+  },
+  {
+    id: "h_adh",
+    name: "ADH (þvagstemmuhormón / vasópressín)",
+    sub: "Undirstúka → afturhluti heiladinguls",
+    sys: ["sys_hypo_pit", "sys_cardio_renal"],
+    orgs: ["org_pit_post", "org_hypo", "org_kidney"],
+    themes: ["stjorn", "vokvi"],
+    origin: "Myndað í undirstúku, geymt og losað úr afturhluta heiladinguls.",
+    action: "Eykur vatnsendursog í safnrásum nýrna (með vatnsgöngum / aquaporins) og veldur æðasamdrætti í háum styrk.",
+    context: "Losnar við of háa osmósu blóðs (þorsti/vökvaskortur) eða lágan blóðþrýsting — sparar vatn og gerir þvagið dekkra."
+  },
+  {
+    id: "h_oxy",
+    name: "Oxýtósín",
+    sub: "Undirstúka → afturhluti heiladinguls",
+    sys: ["sys_hypo_pit", "sys_repro"],
+    orgs: ["org_pit_post", "org_hypo"],
+    themes: ["stjorn", "aexlun"],
+    origin: "Myndað í undirstúku, losað úr afturhluta heiladinguls.",
+    action: "Örvar samdrætti í sléttum vöðvum legs við fæðingu og samdrátt í mjólkurgöngum við brjóstagjöf.",
+    context: "Klassískt dæmi um jákvæða afturvirkni: þrýstingur á legháls eða sog á geirvörtu eykur losun oxýtósíns enn frekar."
+  },
+  {
+    id: "h_melatonin",
+    name: "Melatónín",
+    sub: "Heilaköngull",
+    sys: ["sys_metab_stress"],
+    orgs: ["org_pineal"],
+    themes: ["stjorn", "efnaskipti"],
+    origin: "Heilaköngull (pineal gland).",
+    action: "Stuðlar að syfju og stillir líkamsklukkuna í samræmi við myrkur og birtu.",
+    context: "Seyting eykst í myrkri og minnkar í birtu; hæst í bernsku."
+  },
+  {
+    id: "h_t3_t4",
+    name: "T3 og T4 (skjaldkirtilshormón)",
+    sub: "Skjaldkirtill (búfrumur)",
+    sys: ["sys_metab_stress", "sys_hypo_pit"],
+    orgs: ["org_thyroid", "org_pit_ant"],
+    themes: ["efnaskipti"],
+    origin: "Búfrumur skjaldkirtils (þurfa joð; stýrt af TSH).",
+    action: "Auka grunnefnaskipti, súrefnisnotkun og hitamyndun í flestum frumum líkamans og styðja þroska taugakerfis.",
+    context: "T4 er meira í blóði en T3 er virkara; vanvirkni hægir á öllu (þreyta, kuldi) en ofvirkni eykur hraða og hita."
+  },
+  {
+    id: "h_insulin",
+    name: "Insúlín",
+    sub: "Bris · beta-frumur",
+    sys: ["sys_metab_stress"],
+    orgs: ["org_pancreas"],
+    themes: ["efnaskipti"],
+    origin: "Beta-frumur í Langerhans-eyjum brissins.",
+    action: "Lækkar blóðsykur með því að opna fyrir upptöku glúkósa inn í vöðva- og fitufrumur og örva myndun glýkógens í lifur.",
+    context: "Losnar eftir máltíð þegar blóðsykur hækkar — vinnur beint á móti glúkagoni."
+  },
+  {
+    id: "h_glucagon",
+    name: "Glúkagon",
+    sub: "Bris · alfa-frumur",
+    sys: ["sys_metab_stress"],
+    orgs: ["org_pancreas"],
+    themes: ["efnaskipti"],
+    origin: "Alfa-frumur í Langerhans-eyjum brissins.",
+    action: "Hækkar blóðsykur með því að brjóta niður glýkógen í lifur (glýkógenlýsa) og losa glúkósa út í blóðið.",
+    context: "Losnar á milli máltíða / á föstu þegar blóðsykur lækkar — heldur heilanum birgum af glúkósa."
+  },
+  {
+    id: "h_adrenaline",
+    name: "Adrenalín og nóradrenalín",
+    sub: "Nýrnahettumergur (og driftaugar)",
+    sys: ["sys_metab_stress"],
+    orgs: ["org_adrenal_medulla"],
+    themes: ["efnaskipti"],
+    origin: "Nýrnahettumergur (~80% adrenalín, ~20% nóradrenalín) og driftaugakerfið.",
+    action: "Hraða hjartslætti, auka slagkraft, víkka berkjur, hækka blóðsykur og beina blóði að vöðvum og heila.",
+    context: "Hratt skammtímaviðbragð (sekúndur) við hræðslu eða áreynslu — ólíkt kortisóli sem tekur við í lengra álagi."
+  },
+  {
+    id: "h_cortisol",
+    name: "Kortisól",
+    sub: "Nýrnahettubörkur",
+    sys: ["sys_metab_stress", "sys_hypo_pit"],
+    orgs: ["org_adrenal_cortex", "org_pit_ant"],
+    themes: ["efnaskipti"],
+    origin: "Nýrnahettubörkur (stýrt af ACTH frá framhluta heiladinguls).",
+    action: "Viðheldur orku í lengra álagi með því að hækka blóðsykur (nýmyndun glúkósa), brjóta niður fitu/prótein og dempa bólguviðbrögð.",
+    context: "Svarar viðnámsstigi streitu (klukkustundir/dagar), á meðan adrenalín og nóradrenalín svara fyrstu sekúndunum."
+  },
+  {
+    id: "h_aldosterone",
+    name: "Aldósterón",
+    sub: "Nýrnahettubörkur · RAAS",
+    sys: ["sys_cardio_renal", "sys_metab_stress"],
+    orgs: ["org_adrenal_cortex", "org_kidney"],
+    themes: ["vokvi"],
+    origin: "Nýrnahettubörkur (örvað af angíótensíni II og háu K⁺ í blóði).",
+    action: "Eykur endursog Na⁺ (og vatns á eftir) í nýrnapíplum en eykur útskilnað K⁺ í þvagi.",
+    context: "Meira Na⁺ og vatn í blóðrásinni eykur blóðrúmmál og hækkar blóðþrýsting."
+  },
+  {
+    id: "h_renin",
+    name: "Renín (og angíótensín II)",
+    sub: "Nýru · RAAS-kerfið",
+    sys: ["sys_cardio_renal"],
+    orgs: ["org_kidney", "org_adrenal_cortex"],
+    themes: ["vokvi"],
+    origin: "Sérhæfðar frumur við gaukla nýrna (juxtaglomerular cells).",
+    action: "Ræsir RAAS-ferlið sem myndar angíótensín II: þrengir æðar og örvar losun aldósteróns og ADH.",
+    context: "Losnar þegar blóðþrýstingur eða blóðflæði til nýrna lækkar."
+  },
+  {
+    id: "h_anp",
+    name: "ANP (gáttanatríúretískt peptíð)",
+    sub: "Hjarta (gáttir)",
+    sys: ["sys_cardio_renal"],
+    orgs: ["org_heart", "org_kidney"],
+    themes: ["vokvi"],
+    origin: "Vöðvafrumur í gáttum hjartans.",
+    action: "Eykur útskilnað Na⁺ og vatns í nýrum, hamlar reníni og aldósteróni og víkkar æðar.",
+    context: "Lækkar blóðrúmmál og blóðþrýsting þegar gáttir hjartans teygjast vegna mikils blóðmagns."
+  },
+  {
+    id: "h_epo",
+    name: "EPO (erýtrópóíetín)",
+    sub: "Nýru",
+    sys: ["sys_cardio_renal"],
+    orgs: ["org_kidney"],
+    themes: ["vokvi"],
+    origin: "Nýrun.",
+    action: "Örvar rauða beinmerginn til að framleiða fleiri rauð blóðkorn.",
+    context: "Losnar þegar súrefnismettun í nýrum lækkar (súrefnisskortur / blóðmissir) til að auka súrefnisflutningsgetu blóðsins."
+  },
+  {
+    id: "h_pth",
+    name: "PTH (kalkkirtilshormón)",
+    sub: "Kalkkirtlar",
+    sys: ["sys_calcium", "sys_cardio_renal"],
+    orgs: ["org_parathyroid", "org_kidney"],
+    themes: ["kalk"],
+    origin: "Kalkkirtlar aftan á skjaldkirtli.",
+    action: "Hækkar styrk Ca²⁺ í blóði: losar kalsíum úr beinum, minnkar útskilnað Ca²⁺ í nýrum og örvar myndun kalsítríóls.",
+    context: "Losnar um leið og Ca²⁺ í blóði lækkar — vinnur beint á móti kalsítóníni."
+  },
+  {
+    id: "h_calcitonin",
+    name: "Kalsítónín",
+    sub: "Skjaldkirtill · C-frumur",
+    sys: ["sys_calcium"],
+    orgs: ["org_thyroid"],
+    themes: ["kalk"],
+    origin: "C-frumur (parafollicular cells) í skjaldkirtli.",
+    action: "Lækkar styrk Ca²⁺ í blóði með því að hamla beinátfrumum og auka innlögn kalsíums í bein.",
+    context: "Losnar þegar Ca²⁺ í blóði verður of hátt (andstæða PTH)."
+  },
+  {
+    id: "h_calcitriol",
+    name: "Kalsítríól (virkt D-vítamín)",
+    sub: "Nýru (eftir húð og lifur)",
+    sys: ["sys_calcium", "sys_cardio_renal"],
+    orgs: ["org_kidney", "org_parathyroid"],
+    themes: ["kalk"],
+    origin: "Fullvirkjað í nýrum (undir áhrifum PTH).",
+    action: "Eykur frásog kalsíums og fosfats úr smáþörmum inn í blóðið.",
+    context: "Tryggir að líkaminn nýti kalsíum úr fæðunni til að viðhalda eðlilegu Ca²⁺ í blóði og beinum."
+  },
+  {
+    id: "h_gastrin",
+    name: "Gastrín",
+    sub: "Magi · G-frumur",
+    sys: ["sys_digestive"],
+    orgs: ["org_gi"],
+    themes: ["melting"],
+    origin: "G-frumur í slímhúð magans.",
+    action: "Eykur seyti magasýru (HCl) og styrkir hreyfingar magans við meltingu.",
+    context: "Örvast þegar fæða (sérstaklega prótein) kemur í magann og magaveggurinn teygist."
+  },
+  {
+    id: "h_secretin",
+    name: "Sekretín",
+    sub: "Skeifugörn",
+    sys: ["sys_digestive"],
+    orgs: ["org_gi"],
+    themes: ["melting"],
+    origin: "Innkirtlafrumur í skeifugörn.",
+    action: "Örvar brisið til að seyta basískum brissafa (ríkur af bíkarbónati) og dregur úr magasýruseyti.",
+    context: "Losnar þegar súrt magamauk kemur í skeifugörn — hlutleysir sýruna svo ensím brissins eyðileggist ekki."
+  },
+  {
+    id: "h_cck",
+    name: "CCK (kólesýstókínín)",
+    sub: "Skeifugörn",
+    sys: ["sys_digestive"],
+    orgs: ["org_gi"],
+    themes: ["melting"],
+    origin: "Innkirtlafrumur í skeifugörn.",
+    action: "Örvar brisið til að seyta meltingarensímum, dregur saman gallblöðruna og slakar á Oddi-hringvöðvanum.",
+    context: "Losnar þegar fita og prótein koma inn í skeifugörn og kemur galli og ensímum út í þarminn."
+  },
+  {
+    id: "h_estrogen_prog",
+    name: "Estrógen og prógesterón",
+    sub: "Eggjastokkar (og fylgja)",
+    sys: ["sys_repro", "sys_hypo_pit"],
+    orgs: ["org_gonads", "org_pit_ant"],
+    themes: ["aexlun"],
+    origin: "Eggbú og gulbú í eggjastokkum (og fylgja á meðgöngu).",
+    action: "Estrógen byggir upp legslímhúð og mótar kvenleg kynsvipkenni; prógesterón undirbýr og viðheldur legslímhúð fyrir þungun.",
+    context: "Þegar bæði falla í lok tíðahrings ef engin frjóvgun verður hefjast tíðablæðingar."
+  },
+  {
+    id: "h_testosterone",
+    name: "Testósterón",
+    sub: "Eistu (Leydig-frumur)",
+    sys: ["sys_repro", "sys_hypo_pit"],
+    orgs: ["org_gonads", "org_pit_ant"],
+    themes: ["aexlun"],
+    origin: "Eistu (örvað af LH frá framhluta heiladinguls).",
+    action: "Örvar sáðmyndun (ásamt FSH), vöðva- og beinmassa og karlkyns kynsvipkenni.",
+    context: "Hægt og rólegt fall eftir 55 ára aldur getur dregið úr vöðvastyrk og sáðfrumufjölda."
+  },
+  {
+    id: "h_hcg",
+    name: "hCG (meðgönguhormón)",
+    sub: "Fylgja / fósturvísir",
+    sys: ["sys_repro"],
+    orgs: ["org_gonads"],
+    themes: ["aexlun"],
+    origin: "Frumur fósturvísis / fylgju strax eftir bólfestu.",
+    action: "Heldur gulbúinu lifandi fyrstu vikur meðgöngu svo það haldi áfram að framleiða prógesterón og estrógen.",
+    context: "Kemur í veg fyrir tíðablæðingar í upphafi þungunar — þetta er hormónið sem þungunarpróf mæla."
+  }
+];
+
+const QUIZ_DATA = [
+  {
+    q: "1. Hvaða líffæri seytir bæði insúlíni og glúkagoni til að stýra blóðsykri?",
+    opts: ["Innkirtilhluti brissins (Langerhans-eyjar)", "Nýrnahettubörkurinn", "Lifrin", "Skjaldkirtillinn"],
+    ans: 0,
+    exp: "Rétt! Beta-frumur brissins seyta insúlíni (lækkar blóðsykur) og alfa-frumur seyta glúkagoni (hækkar blóðsykur)."
+  },
+  {
+    q: "2. Hvaða tvö hormón eru framleidd í undirstúkunni en geymd og losuð úr afturhluta heiladinguls?",
+    opts: ["ADH og oxýtósín", "TSH og ACTH", "Adrenalín og nóradrenalín", "Kortisól og aldósterón"],
+    ans: 0,
+    exp: "Rétt! Undirstúkan framleiðir ADH (vatnsjafnvægi) og oxýtósín (fæðing/mjólkurlosun) og sendir niður í afturhluta heiladinguls."
+  },
+  {
+    q: "3. Hvaða líffæri seytir reníni, EPO og fullvirkjar D-vítamín í kalsítríól?",
+    opts: ["Nýrun", "Hjartað", "Kalkkirtlarnir", "Miltað"],
+    ans: 0,
+    exp: "Rétt! Nýrun stýra blóðþrýstingi (renín), rauðkornamyndun (EPO) og kalsíumupptöku í þörmum (kalsítríól)."
+  },
+  {
+    q: "4. Hvaða hormón kemur úr hjartagáttum og vinnur á móti RAAS til að lækka blóðþrýsting?",
+    opts: ["ANP (gáttanatríúretískt peptíð)", "Aldósterón", "ADH", "Nóradrenalín"],
+    ans: 0,
+    exp: "Rétt! Þegar gáttir hjartans teygjast vegna mikils blóðrúmmáls losnar ANP og eykur útskilnað Na⁺ og vatns í nýrum."
+  },
+  {
+    q: "5. Hvert er hlutverk sekretíns frá skeifugörn?",
+    opts: [
+      "Örvar brisið til að seyta bíkarbónati til að hlutleysa súrt magamauk",
+      "Örvar magasýruseyti í maganum",
+      "Lækkar kalsíum í blóði",
+      "Örvar egglos í eggjastokkum"
+    ],
+    ans: 0,
+    exp: "Rétt! Súrt mauk úr maga í skeifugörn örvar sekretín, sem kallar á basískan brissafa (bíkarbónat)."
+  },
+  {
+    q: "6. Hvaða hormón hækkar kalsíum (Ca²⁺) í blóði þegar það verður of lágt?",
+    opts: ["PTH (kalkkirtilshormón)", "Kalsítónín", "Insúlín", "Melatónín"],
+    ans: 0,
+    exp: "Rétt! PTH frá kalkkirtlum hækkar Ca²⁺ í blóði (losar úr beinum, sparar í nýrum og eykur kalsítríól), en kalsítónín lækkar það."
+  },
+  {
+    q: "7. Hvað greinir nýrnahettubörk frá nýrnahettumerg?",
+    opts: [
+      "Börkurinn seytir sterahormónum (aldósteróni og kortisóli) en mergurinn seytir adrenalíni og nóradrenalíni",
+      "Mergurinn seytir kortisóli en börkurinn seytir adrenalíni",
+      "Báðir hlutar eru stýrðir beint af TSH frá skjaldkirtli",
+      "Börkurinn er hluti af meltingarkerfinu"
+    ],
+    ans: 0,
+    exp: "Rétt! Nýrnahettumergurinn er fyrir hratt bráðaviðbragð (adrenalín/nóradrenalín) en börkurinn framleiðir aldósterón og kortisól."
+  },
+  {
+    q: "8. Hvaða hormón heldur gulbúinu lifandi fyrstu vikur meðgöngu?",
+    opts: ["hCG frá fylgju / fósturvísi", "Oxýtósín frá afturhluta heiladinguls", "Kalsítónín frá skjaldkirtli", "CCK frá skeifugörn"],
+    ans: 0,
+    exp: "Rétt! hCG viðheldur gulbúinu svo prógesterón og estrógen haldi legslímhúðinni óskertri í upphafi meðgöngu."
+  }
+];
+
+let currentTheme = "all";
+let selectedType = "hormone"; // "system" | "organ" | "hormone"
+let selectedId = "h_insulin";
+
+const sysListEl = document.getElementById("sysList");
+const orgListEl = document.getElementById("orgList");
+const horListEl = document.getElementById("horList");
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function buildLists() {
+  SYSTEMS.forEach(s => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "node-btn";
+    b.dataset.type = "system";
+    b.dataset.id = s.id;
+    b.innerHTML = `<span class="node-title">${esc(s.name)}</span><span class="node-sub">${esc(s.sub)}</span>`;
+    b.addEventListener("click", () => selectEntity("system", s.id));
+    sysListEl.appendChild(b);
+  });
+
+  ORGANS.forEach(o => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "node-btn";
+    b.dataset.type = "organ";
+    b.dataset.id = o.id;
+    b.innerHTML = `<span class="node-title">${esc(o.name)}</span><span class="node-sub">${esc(o.sub)}</span>`;
+    b.addEventListener("click", () => selectEntity("organ", o.id));
+    orgListEl.appendChild(b);
+  });
+
+  HORMONES.forEach(h => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "node-btn";
+    b.dataset.type = "hormone";
+    b.dataset.id = h.id;
+    b.innerHTML = `<span class="node-title">${esc(h.name)}</span><span class="node-sub">${esc(h.sub)}</span>`;
+    b.addEventListener("click", () => selectEntity("hormone", h.id));
+    horListEl.appendChild(b);
+  });
+}
+
+function getLinkedSets(type, id) {
+  const sysSet = new Set();
+  const orgSet = new Set();
+  const horSet = new Set();
+
+  if (type === "system") {
+    sysSet.add(id);
+    ORGANS.forEach(o => {
+      if (o.sys.includes(id)) orgSet.add(o.id);
+    });
+    HORMONES.forEach(h => {
+      if (h.sys.includes(id) || h.orgs.some(oid => orgSet.has(oid))) horSet.add(h.id);
+    });
+  } else if (type === "organ") {
+    orgSet.add(id);
+    const org = ORGANS.find(o => o.id === id);
+    if (org) org.sys.forEach(sid => sysSet.add(sid));
+    HORMONES.forEach(h => {
+      if (h.orgs.includes(id)) {
+        horSet.add(h.id);
+        h.sys.forEach(sid => sysSet.add(sid));
+      }
+    });
+  } else if (type === "hormone") {
+    horSet.add(id);
+    const hor = HORMONES.find(h => h.id === id);
+    if (hor) {
+      hor.sys.forEach(sid => sysSet.add(sid));
+      hor.orgs.forEach(oid => orgSet.add(oid));
+    }
+  }
+  return { sysSet, orgSet, horSet };
+}
+
+function selectEntity(type, id) {
+  selectedType = type;
+  selectedId = id;
+  renderState();
+}
+
+function renderState() {
+  const { sysSet, orgSet, horSet } = getLinkedSets(selectedType, selectedId);
+
+  let visSys = 0, visOrg = 0, visHor = 0;
+
+  document.querySelectorAll(".node-btn").forEach(btn => {
+    const t = btn.dataset.type;
+    const id = btn.dataset.id;
+    const item = t === "system" ? SYSTEMS.find(x => x.id === id)
+               : t === "organ"  ? ORGANS.find(x => x.id === id)
+               : HORMONES.find(x => x.id === id);
+
+    const matchesTheme = currentTheme === "all" || (item && item.themes.includes(currentTheme));
+    const isSel = t === selectedType && id === selectedId;
+    const isLinked = (t === "system" && sysSet.has(id)) ||
+                     (t === "organ" && orgSet.has(id)) ||
+                     (t === "hormone" && horSet.has(id));
+
+    btn.classList.toggle("hidden-by-filter", !matchesTheme && !isSel && !isLinked);
+    if (!btn.classList.contains("hidden-by-filter")) {
+      if (t === "system") visSys++;
+      if (t === "organ") visOrg++;
+      if (t === "hormone") visHor++;
+    }
+
+    btn.classList.toggle("selected", isSel);
+    btn.classList.toggle("linked", !isSel && isLinked);
+    btn.classList.toggle("dimmed", !isSel && !isLinked);
+  });
+
+  document.getElementById("sysCount").textContent = `${visSys} sýnd`;
+  document.getElementById("orgCount").textContent = `${visOrg} sýnd`;
+  document.getElementById("horCount").textContent = `${visHor} sýnd`;
+
+  // Update Context Mirror
+  const item = selectedType === "system" ? SYSTEMS.find(x => x.id === selectedId)
+             : selectedType === "organ"  ? ORGANS.find(x => x.id === selectedId)
+             : HORMONES.find(x => x.id === selectedId);
+  if (!item) return;
+
+  const badgeEl = document.getElementById("ctxKindBadge");
+  if (selectedType === "system") {
+    badgeEl.textContent = "Valið líffærakerfi / svið";
+    badgeEl.style.color = "#c4b5fd";
+    badgeEl.style.borderColor = "#c4b5fd";
+  } else if (selectedType === "organ") {
+    badgeEl.textContent = "Valið líffæri / innkirtill";
+    badgeEl.style.color = "#7dd3fc";
+    badgeEl.style.borderColor = "#7dd3fc";
+  } else {
+    badgeEl.textContent = "Valið hormón";
+    badgeEl.style.color = "#fde68a";
+    badgeEl.style.borderColor = "#fde68a";
+  }
+
+  document.getElementById("ctxTitle").textContent = item.name;
+  document.getElementById("ctxOrigin").textContent = item.origin;
+  document.getElementById("ctxAction").textContent = item.action;
+  document.getElementById("ctxContext").textContent = item.context;
+
+  // Render clickable chips for linked entities
+  const linksEl = document.getElementById("ctxLinks");
+  linksEl.innerHTML = "";
+  sysSet.forEach(sid => {
+    if (selectedType === "system" && sid === selectedId) return;
+    const s = SYSTEMS.find(x => x.id === sid);
+    if (!s) return;
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "rel-chip";
+    c.style.borderColor = "#c4b5fd";
+    c.textContent = "Kerfi: " + s.name.split("·").pop().trim();
+    c.addEventListener("click", () => selectEntity("system", s.id));
+    linksEl.appendChild(c);
+  });
+  orgSet.forEach(oid => {
+    if (selectedType === "organ" && oid === selectedId) return;
+    const o = ORGANS.find(x => x.id === oid);
+    if (!o) return;
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "rel-chip";
+    c.style.borderColor = "#7dd3fc";
+    c.style.color = "#bae6fd";
+    c.textContent = "Líffæri: " + o.name;
+    c.addEventListener("click", () => selectEntity("organ", o.id));
+    linksEl.appendChild(c);
+  });
+  horSet.forEach(hid => {
+    if (selectedType === "hormone" && hid === selectedId) return;
+    const h = HORMONES.find(x => x.id === hid);
+    if (!h) return;
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "rel-chip";
+    c.style.borderColor = "#fde68a";
+    c.style.color = "#fef08a";
+    c.textContent = h.name;
+    c.addEventListener("click", () => selectEntity("hormone", h.id));
+    linksEl.appendChild(c);
+  });
+}
+
+// Theme filter buttons
+document.querySelectorAll("#themeFilters .f-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#themeFilters .f-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTheme = btn.dataset.theme;
+    // Auto-select first matching hormone if current selection is hidden
+    if (currentTheme !== "all") {
+      const firstH = HORMONES.find(h => h.themes.includes(currentTheme));
+      if (firstH) {
+        selectedType = "hormone";
+        selectedId = firstH.id;
+      }
+    }
+    renderState();
+  });
+});
+
+// Quiz logic
+let qIdx = 0;
+let score = 0;
+let answered = false;
+
+function renderQuiz() {
+  const item = QUIZ_DATA[qIdx];
+  answered = false;
+  document.getElementById("qCounter").textContent = `${qIdx + 1} / ${QUIZ_DATA.length}`;
+  document.getElementById("qPrompt").textContent = item.q;
+  const fb = document.getElementById("qFeedback");
+  fb.style.display = "none";
+  fb.innerHTML = "";
+
+  const optsEl = document.getElementById("qOptions");
+  optsEl.innerHTML = "";
+  item.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "q-opt";
+    btn.textContent = opt;
+    btn.addEventListener("click", () => {
+      if (answered) return;
+      answered = true;
+      const isOk = i === item.ans;
+      if (isOk) score++;
+      document.getElementById("qScore").textContent = `Stig: ${score} / ${QUIZ_DATA.length}`;
+      btn.classList.add(isOk ? "ok" : "bad");
+      if (!isOk && optsEl.children[item.ans]) {
+        optsEl.children[item.ans].classList.add("ok");
+      }
+      fb.style.display = "block";
+      fb.style.borderLeft = `4px solid ${isOk ? "#86efac" : "#fca5a5"}`;
+      fb.textContent = item.exp;
+    });
+    optsEl.appendChild(btn);
+  });
+}
+
+document.getElementById("qNextBtn").addEventListener("click", () => {
+  qIdx = (qIdx + 1) % QUIZ_DATA.length;
+  renderQuiz();
+});
+
+buildLists();
+renderState();
+renderQuiz();
+</script>
+</body>
+</html>

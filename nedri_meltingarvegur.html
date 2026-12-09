@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BST0108 · Skeifugörn, smáþarmar og ristill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: #0d1330;
+    color: #e8eaf6;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  .board {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 24px 36px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .c {
+    background: #1a2250;
+    border: 1px solid #2e3a78;
+    border-radius: 16px;
+    padding: 18px 22px;
+  }
+  .i {
+    background: #121a40;
+    border: 1px solid #28346e;
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .t {
+    margin: 0;
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #ffffff;
+    line-height: 1.08;
+  }
+  .st {
+    margin: 4px 0 0;
+    font-size: 19px;
+    font-weight: 600;
+    color: #fcd34d;
+  }
+  .s { color: #b8bce0; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #121a40;
+    border: 1px solid #3b4a94;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #fcd34d;
+  }
+  .hdr-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: end;
+  }
+  .sec-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .svg-box {
+    background: #0d1330;
+    border: 1px solid #2e3a78;
+    border-radius: 14px;
+    padding: 10px;
+  }
+  .svg-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .spot-group {
+    cursor: pointer;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  .spot-group:hover {
+    opacity: 0.9;
+  }
+  .spot-btn {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    background: #121a40;
+    border: 1.5px solid #2e3a78;
+    border-radius: 11px;
+    padding: 10px 13px;
+    color: #e8eaf6;
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease, transform .12s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .spot-btn:hover {
+    border-color: #fde68a;
+    transform: translateY(-1px);
+  }
+  .spot-btn.active {
+    background: #243173;
+    border-color: #fde68a;
+    box-shadow: 0 0 0 1px #fde68a;
+  }
+  .spot-btn b { color: #ffffff; }
+  .spot-btn.active b { color: #fde68a; }
+  .detail-box {
+    background: #121a40;
+    border: 1px solid #3b4a94;
+    border-left: 4px solid #fcd34d;
+    border-radius: 12px;
+    padding: 14px 16px;
+    line-height: 1.52;
+  }
+  .detail-box h3 {
+    margin: 0 0 6px;
+    font-size: 16.5px;
+    color: #ffffff;
+  }
+  .detail-box p {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #e2e8f0;
+  }
+  .detail-box p:last-child { margin-bottom: 0; }
+  .tag-mini {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #1a2250;
+    border: 1px solid #3b4a94;
+    color: #a5f3fc;
+    margin-bottom: 6px;
+  }
+
+  /* Quiz & comparison */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .q-opt {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    background: #121a40;
+    border: 1.5px solid #34438a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #e8eaf6;
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .q-opt:hover { border-color: #86efac; }
+  .q-opt.ok { background: #14532d; border-color: #86efac; color: #fff; font-weight: 600; }
+  .q-opt.bad { background: #7f1d1d; border-color: #fca5a5; color: #fff; }
+  .act-btn {
+    appearance: none;
+    background: #7c3aed;
+    border: 1px solid #a78bfa;
+    color: #fff;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 9px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .act-btn:hover { background: #6d28d9; }
+
+  @media (max-width: 1040px) {
+    .hdr-split, .sec-grid, .bottom-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .board { padding: 14px 14px 40px; }
+    .t { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <span class="pill">BST0108 · Meltingarkerfið</span>
+    <span class="pill" style="color:#7dd3fc;border-color:#38bdf8">3 gagnvirkar myndir</span>
+    <span class="pill" style="color:#86efac;border-color:#4ade80">Skeifugörn · Smáþarmar · Ristill</span>
+  </div>
+
+  <div class="hdr-split">
+    <div>
+      <h1 class="t">Skeifugörn, smáþarmar og ristill</h1>
+      <p class="st">Frá súru magamauki til frásogs og lokastöðvar</p>
+      <p class="s" style="margin:6px 0 0;font-size:14px">Smelltu á reiti á myndunum þremur eða á hnappana við hliðina til að skoða byggingu og starfsemi hvers hluta.</p>
+    </div>
+    <div class="c" style="font-size:14.5px;line-height:1.5">
+      <b style="color:#fcd34d">1. Skeifugörn</b> blandar fæðuvellingi við brissafa og gall ·
+      <b style="color:#7dd3fc">2. Smáþarmar</b> sjá um ~90% af frásogi næringarefna ·
+      <b style="color:#86efac">3. Ristill</b> endursogar vatn og sölt, hýsir þarmabakteríur og myndar hægðir.
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. SKEIFUGÖRNIN (DUODENUM)                                            -->
+  <!-- ===================================================================== -->
+  <section class="c" style="border-color:#fcd34d">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <div>
+        <span class="pill" style="margin-bottom:4px">Mynd 1 · Blandstöðin</span>
+        <h2 style="margin:2px 0 0;font-size:24px;color:#ffffff">Skeifugörnin (duodenum)</h2>
+      </div>
+      <span class="s" style="font-size:13px">Fyrsti og stysti hluti smáþarmanna (~25 cm, C-laga)</span>
+    </div>
+
+    <div class="sec-grid">
+      <div class="svg-box">
+        <svg viewBox="0 0 560 340" role="img" aria-label="Gagnvirk skýringarmynd af skeifugörn, magaporti, brisrás og gallrás">
+          <rect x="0" y="0" width="560" height="340" rx="12" fill="#0d1330"/>
+
+          <!-- Stomach pylorus entering top left -->
+          <g class="spot-group" data-sec="duo" data-key="chyme">
+            <path d="M24 44 Q115 36 155 72 L155 112 Q110 92 24 96 Z" fill="#7c2d12" stroke="#fdba74" stroke-width="2.5"/>
+            <text x="84" y="72" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffedd5">Magaport</text>
+            <text x="84" y="88" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fed7aa">(súrt mauk)</text>
+          </g>
+
+          <!-- C-shaped Duodenum tube -->
+          <path d="M155 68 Q275 64 282 170 Q286 276 175 284 L120 284 L120 232 L175 232 Q226 228 224 170 Q222 114 155 114 Z" fill="#1e2963" stroke="#fcd34d" stroke-width="3"/>
+          <text x="200" y="264" text-anchor="middle" font-size="13" font-weight="800" fill="#fde68a">Skeifugörn</text>
+
+          <!-- Bile duct from top right -->
+          <g class="spot-group" data-sec="duo" data-key="bile">
+            <path d="M450 28 Q375 34 345 118 L278 152 L284 164 L358 128 Q390 48 456 42 Z" fill="#15803d" stroke="#86efac" stroke-width="2"/>
+            <ellipse cx="478" cy="36" rx="34" ry="18" fill="#166534" stroke="#86efac" stroke-width="2"/>
+            <text x="478" y="40" text-anchor="middle" font-size="11.5" font-weight="800" fill="#dcfce7">Gallblaðra</text>
+            <text x="382" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="#86efac">Gallrás</text>
+          </g>
+
+          <!-- Pancreas and pancreatic duct -->
+          <g class="spot-group" data-sec="duo" data-key="pancreas">
+            <path d="M295 168 Q355 138 498 154 Q534 162 528 192 Q520 222 470 218 Q365 214 295 196 Z" fill="#4c1d95" stroke="#c4b5fd" stroke-width="2.2"/>
+            <line x1="278" y1="172" x2="505" y2="184" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+            <text x="415" y="175" text-anchor="middle" font-size="12.5" font-weight="800" fill="#f3e8ff">Bris (útkirtill)</text>
+            <text x="415" y="202" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ddd6fe">Brisrás: bíkarbónat + ensím</text>
+          </g>
+
+          <!-- Ampulla / Papilla of Vater -->
+          <g class="spot-group" data-sec="duo" data-key="papilla">
+            <circle cx="274" cy="166" r="14" fill="#be123c" stroke="#fda4af" stroke-width="2.5"/>
+            <text x="155" y="170" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fda4af">Sameiginlegt op</text>
+            <text x="155" y="185" text-anchor="middle" font-size="10" font-weight="600" fill="#fecdd3">(Oddi-hringvöðvi)</text>
+          </g>
+
+          <!-- Brunner's glands / mucosa -->
+          <g class="spot-group" data-sec="duo" data-key="brunner">
+            <rect x="122" y="234" width="66" height="46" rx="8" fill="#0369a1" stroke="#7dd3fc" stroke-width="2"/>
+            <text x="72" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#7dd3fc">Brunner-</text>
+            <text x="72" y="268" text-anchor="middle" font-size="11" font-weight="700" fill="#7dd3fc">kirtlar</text>
+          </g>
+        </svg>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-direction:column;gap:7px" id="duoBtns">
+          <button type="button" class="spot-btn active" data-sec="duo" data-key="chyme">
+            <span><b>1. Súrt magamauk inn</b> <span class="s">· kemur í litlum skömmtum um magaport</span></span>
+            <span style="color:#fde68a">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="duo" data-key="pancreas">
+            <span><b>2. Brisrás (bíkarbónat og ensím)</b> <span class="s">· hlutleysir sýru og meltir</span></span>
+            <span style="color:#fde68a">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="duo" data-key="bile">
+            <span><b>3. Gallrás og gallblaðra</b> <span class="s">· sundrar fitudropum</span></span>
+            <span style="color:#fde68a">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="duo" data-key="papilla">
+            <span><b>4. Sameiginleg opnun og CCK / sekretín</b> <span class="s">· hormónastjórn</span></span>
+            <span style="color:#fde68a">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="duo" data-key="brunner">
+            <span><b>5. Brunner-kirtlar í slímhúð</b> <span class="s">· basískt verndarslím</span></span>
+            <span style="color:#fde68a">→</span>
+          </button>
+        </div>
+
+        <div id="duoDetail" class="detail-box" style="border-left-color:#fcd34d"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. SMÁÞARMARNIR (FRÁSOGSFLÖTURINN)                                    -->
+  <!-- ===================================================================== -->
+  <section class="c" style="border-color:#7dd3fc">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <div>
+        <span class="pill" style="color:#7dd3fc;border-color:#38bdf8;margin-bottom:4px">Mynd 2 · Frásogsvélin (~90% frásogs)</span>
+        <h2 style="margin:2px 0 0;font-size:24px;color:#ffffff">Smáþarmarnir: Hringfellingar, þarmatotur og örþarmatotur</h2>
+      </div>
+      <span class="s" style="font-size:13px">Skeifugörn → Ásvelgi (jejunum) → Dausvelgi (ileum)</span>
+    </div>
+
+    <div class="sec-grid">
+      <div class="svg-box">
+        <svg viewBox="0 0 560 340" role="img" aria-label="Stækkun á þarmavegg: hringfelling, þarmatota með háræðum og sogæð, og örþarmatotur">
+          <rect x="0" y="0" width="560" height="340" rx="12" fill="#0d1330"/>
+
+          <!-- Circular fold base -->
+          <g class="spot-group" data-sec="si" data-key="folds">
+            <path d="M24 295 Q110 295 140 235 Q165 185 190 235 Q220 295 536 295 L536 324 L24 324 Z" fill="#1e2963" stroke="#93c5fd" stroke-width="2.5"/>
+            <text x="155" y="314" text-anchor="middle" font-size="11.5" font-weight="800" fill="#bae6fd">Hringfelling (plica circularis)</text>
+          </g>
+
+          <!-- Villus finger projection -->
+          <g class="spot-group" data-sec="si" data-key="villus">
+            <path d="M235 295 L235 120 Q235 55 295 55 Q355 55 355 120 L355 295 Z" fill="#172554" stroke="#7dd3fc" stroke-width="3"/>
+            <text x="95" y="112" text-anchor="middle" font-size="12.5" font-weight="800" fill="#7dd3fc">Þarmatota (villus)</text>
+            <line x1="152" y1="108" x2="232" y2="118" stroke="#7dd3fc" stroke-width="1.8" stroke-dasharray="4 3"/>
+          </g>
+
+          <!-- Lacteal (green lymph vessel) inside villus -->
+          <g class="spot-group" data-sec="si" data-key="lacteal">
+            <path d="M295 292 L295 102" stroke="#4ade80" stroke-width="11" stroke-linecap="round"/>
+            <text x="458" y="218" text-anchor="middle" font-size="12" font-weight="800" fill="#86efac">Sogæð (lacteal)</text>
+            <text x="458" y="234" text-anchor="middle" font-size="10.5" font-weight="600" fill="#bbf7d0">Fita + fituleysanleg vítamín</text>
+            <line x1="302" y1="215" x2="380" y2="215" stroke="#86efac" stroke-width="1.8" stroke-dasharray="4 3"/>
+          </g>
+
+          <!-- Capillary network (red & blue) inside villus -->
+          <g class="spot-group" data-sec="si" data-key="capillaries">
+            <path d="M266 292 L266 112 Q266 84 295 84 Q324 84 324 112 L324 292" fill="none" stroke="#f87171" stroke-width="4.5"/>
+            <path d="M266 150 Q295 140 324 150 M266 190 Q295 180 324 190 M266 230 Q295 220 324 230" fill="none" stroke="#60a5fa" stroke-width="3"/>
+            <text x="458" y="148" text-anchor="middle" font-size="12" font-weight="800" fill="#fca5a5">Háræðanet → Lifrarportæð</text>
+            <text x="458" y="164" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fecaca">Glúkósi, amínósýrur, vatn</text>
+            <line x1="326" y1="152" x2="375" y2="152" stroke="#fca5a5" stroke-width="1.8" stroke-dasharray="4 3"/>
+          </g>
+
+          <!-- Microvilli (brush border) at top of villus -->
+          <g class="spot-group" data-sec="si" data-key="microvilli">
+            <path d="M244 68 L248 46 L254 66 L260 44 L266 64 L273 42 L280 62 L288 40 L295 60 L302 40 L310 62 L317 42 L324 64 L330 44 L336 66 L342 46 L346 68" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="295" y="26" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fde047">Örþarmatotur (microvilli · burstajaðar)</text>
+          </g>
+        </svg>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-direction:column;gap:7px" id="siBtns">
+          <button type="button" class="spot-btn active" data-sec="si" data-key="folds">
+            <span><b>1. Þrír hlutar og hringfellingar</b> <span class="s">· hægja á fæðu og auka flöt</span></span>
+            <span style="color:#7dd3fc">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="si" data-key="villus">
+            <span><b>2. Þarmatotur (villi)</b> <span class="s">· fingurlaga útskot í slímhúð</span></span>
+            <span style="color:#7dd3fc">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="si" data-key="microvilli">
+            <span><b>3. Örþarmatotur (microvilli)</b> <span class="s">· burstajaðar með ensímum</span></span>
+            <span style="color:#7dd3fc">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="si" data-key="capillaries">
+            <span><b>4. Háræðanet → Lifrarportæð</b> <span class="s">· sykrur og amínósýrur í blóð</span></span>
+            <span style="color:#7dd3fc">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="si" data-key="lacteal">
+            <span><b>5. Sogæð (lacteal)</b> <span class="s">· fita og A, D, E, K vítamín í vessa</span></span>
+            <span style="color:#7dd3fc">→</span>
+          </button>
+        </div>
+
+        <div id="siDetail" class="detail-box" style="border-left-color:#7dd3fc"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. RISTILLINN (LARGE INTESTINE)                                       -->
+  <!-- ===================================================================== -->
+  <section class="c" style="border-color:#86efac">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <div>
+        <span class="pill" style="color:#86efac;border-color:#4ade80;margin-bottom:4px">Mynd 3 · Vatns- og lokastöðin</span>
+        <h2 style="margin:2px 0 0;font-size:24px;color:#ffffff">Ristillinn (large intestine)</h2>
+      </div>
+      <span class="s" style="font-size:13px">Engar þarmatotur · mikið af bikarfrumum (slím) og þarmabakteríum</span>
+    </div>
+
+    <div class="sec-grid">
+      <div class="svg-box">
+        <svg viewBox="0 0 560 340" role="img" aria-label="Gagnvirk skýringarmynd af ristli: botnristill, risaristill, þversaristill, fallristill, bugaristill og endaþarmur">
+          <rect x="0" y="0" width="560" height="340" rx="12" fill="#0d1330"/>
+
+          <!-- Ileocecal valve + Cecum + Appendix -->
+          <g class="spot-group" data-sec="li" data-key="cecum">
+            <path d="M68 214 L126 214 L126 232 L68 232 Z" fill="#1e3a8a" stroke="#7dd3fc" stroke-width="2"/>
+            <rect x="122" y="196" width="56" height="62" rx="22" fill="#166534" stroke="#86efac" stroke-width="2.5"/>
+            <path d="M148 258 Q144 294 128 304" fill="none" stroke="#86efac" stroke-width="8" stroke-linecap="round"/>
+            <text x="72" y="204" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7dd3fc">Dausvelgi</text>
+            <text x="150" y="232" text-anchor="middle" font-size="11" font-weight="800" fill="#dcfce7">Botnristill</text>
+            <text x="102" y="316" text-anchor="middle" font-size="10.5" font-weight="700" fill="#86efac">Botnlangi</text>
+          </g>
+
+          <!-- Ascending colon -->
+          <g class="spot-group" data-sec="li" data-key="water">
+            <rect x="124" y="88" width="52" height="114" rx="16" fill="#15803d" stroke="#86efac" stroke-width="2.5"/>
+            <text x="70" y="145" text-anchor="middle" font-size="11.5" font-weight="800" fill="#86efac">Risaristill</text>
+            <text x="70" y="160" text-anchor="middle" font-size="10" font-weight="600" fill="#bbf7d0">(vatnsfrásog)</text>
+          </g>
+
+          <!-- Transverse colon -->
+          <g class="spot-group" data-sec="li" data-key="flora">
+            <rect x="124" y="48" width="312" height="48" rx="20" fill="#166534" stroke="#fde047" stroke-width="2.5"/>
+            <text x="280" y="76" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fef08a">Þversaristill · Þarmabakteríur (B- og K-vítamín)</text>
+          </g>
+
+          <!-- Descending colon -->
+          <g class="spot-group" data-sec="li" data-key="goblet">
+            <rect x="384" y="88" width="52" height="130" rx="16" fill="#15803d" stroke="#7dd3fc" stroke-width="2.5"/>
+            <text x="492" y="146" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7dd3fc">Fallristill</text>
+            <text x="492" y="162" text-anchor="middle" font-size="10" font-weight="600" fill="#bae6fd">(bikarfrumur / slím)</text>
+          </g>
+
+          <!-- Sigmoid + Rectum -->
+          <g class="spot-group" data-sec="li" data-key="rectum">
+            <path d="M410 214 Q410 250 345 252 Q280 254 280 282 L280 324" fill="none" stroke="#86efac" stroke-width="34" stroke-linecap="round"/>
+            <path d="M410 214 Q410 250 345 252 Q280 254 280 282 L280 324" fill="none" stroke="#14532d" stroke-width="28" stroke-linecap="round"/>
+            <text x="442" y="264" text-anchor="middle" font-size="11.5" font-weight="800" fill="#dcfce7">Bugaristill</text>
+            <text x="210" y="308" text-anchor="middle" font-size="12" font-weight="800" fill="#dcfce7">Endaþarmur</text>
+          </g>
+        </svg>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-direction:column;gap:7px" id="liBtns">
+          <button type="button" class="spot-btn active" data-sec="li" data-key="cecum">
+            <span><b>1. Dausvelgisloka, botnristill og botnlangi</b> <span class="s">· upphaf ristils</span></span>
+            <span style="color:#86efac">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="li" data-key="water">
+            <span><b>2. Vatns- og saltafrásog</b> <span class="s">· gerir innihaldið að föstum hægðum</span></span>
+            <span style="color:#86efac">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="li" data-key="flora">
+            <span><b>3. Þarmabakteríur (þarmaflóra)</b> <span class="s">· mynda K- og B-vítamín</span></span>
+            <span style="color:#86efac">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="li" data-key="goblet">
+            <span><b>4. Slímhúð án þarmatota · bikarfrumur</b> <span class="s">· smyr og ver vegginn</span></span>
+            <span style="color:#86efac">→</span>
+          </button>
+          <button type="button" class="spot-btn" data-sec="li" data-key="rectum">
+            <span><b>5. Bugaristill og endaþarmur</b> <span class="s">· geymsla og hægðalosun</span></span>
+            <span style="color:#86efac">→</span>
+          </button>
+        </div>
+
+        <div id="liDetail" class="detail-box" style="border-left-color:#86efac"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SAMANBURÐUR + SNÖGG UPPRIFJUN                                         -->
+  <!-- ===================================================================== -->
+  <div class="bottom-grid">
+    <div class="c">
+      <h2 style="color:#fde68a;margin:0 0 10px">Samanburður á einu bretti</h2>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+          <thead>
+            <tr style="border-bottom:1px solid #3b4a94;text-align:left">
+              <th style="padding:8px;color:#b8bce0">Eiginleiki</th>
+              <th style="padding:8px;color:#fcd34d">Skeifugörn</th>
+              <th style="padding:8px;color:#7dd3fc">Smáþarmar</th>
+              <th style="padding:8px;color:#86efac">Ristill</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #232f6b">
+              <td style="padding:8px;font-weight:700;color:#fff">Aðalhlutverk</td>
+              <td style="padding:8px">Blandar fæðu við brissafa og gall; hlutleysir sýru</td>
+              <td style="padding:8px">Efnamelting og ~90% af frásogi næringarefna</td>
+              <td style="padding:8px">Frásog vatns og salta; vítamínmyndun og saur</td>
+            </tr>
+            <tr style="border-bottom:1px solid #232f6b">
+              <td style="padding:8px;font-weight:700;color:#fff">Sérkenni í vegg</td>
+              <td style="padding:8px">Brunner-kirtlar (basískt slím) + op bris- og gallrásar</td>
+              <td style="padding:8px">Hringfellingar, þarmatotur og örþarmatotur</td>
+              <td style="padding:8px">Engar þarmatotur; mikið af bikarfrumum</td>
+            </tr>
+            <tr>
+              <td style="padding:8px;font-weight:700;color:#fff">Hvert fara efnin?</td>
+              <td style="padding:8px">Áfram í ásvelgi og dausvelgi</td>
+              <td style="padding:8px">Sykrur/amínósýrur → lifrarportæð; fita → sogæðar</td>
+              <td style="padding:8px">Vatn í blóð; ómeltað efni í endaþarm</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="c" style="border-color:#c4b5fd">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <h2 style="color:#c4b5fd;margin:0">Hraðpróf úr efninu</h2>
+        <span id="qCounter" class="pill" style="color:#c4b5fd;border-color:#c4b5fd">1 / 6</span>
+      </div>
+      <p id="qPrompt" style="margin:0 0 12px;font-size:15px;font-weight:700;color:#ffffff;line-height:1.4"></p>
+      <div id="qOptions" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="qFeedback" class="i" style="display:none;margin-top:12px;font-size:13.5px;line-height:1.45"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+        <span id="qScore" class="s" style="font-size:13px;font-weight:700">Stig: 0</span>
+        <button type="button" id="qNextBtn" class="act-btn">Næsta spurning →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONTENT = {
+  duo: {
+    chyme: {
+      tag: "Skeifugörn · Inntak frá maga",
+      title: "Súrt magamauk kemur í litlum skömmtum",
+      body: [
+        "Þegar maginn hefur hnoðað matinn í súran fæðuvelling (pH ~2) opnast magaportið (pyloric sphincter) og hleypir honum smátt og smátt inn í skeifugörnina.",
+        "Ef of mikið súrt mauk kemur í einu senda hormónin sekretín og CCK boð til baka til magans um að hægja á magatæmingu."
+      ]
+    },
+    pancreas: {
+      tag: "Skeifugörn · Brissafi",
+      title: "Brisrásin færir bíkarbónat og meltingarensím",
+      body: [
+        "Brisið seytir basískum brissafa (ríkur af bíkarbónati, HCO₃⁻) sem hlutleysir magasýruna svo hún brenni ekki þarmavegginn og svo ensím brissins geti virkað.",
+        "Í brissafanum eru helstu meltingarensímin: brisamýlasi (kolvetni), trypsín/kýmótrypsín (prótein) og brislípasi (fita)."
+      ]
+    },
+    bile: {
+      tag: "Skeifugörn · Gall",
+      title: "Gallrásin færir gall frá lifur og gallblöðru",
+      body: [
+        "Lifrin framleiðir gall og gallblaðran geymir það og þéttir. Gallsöltin eru ekki ensím heldur virka eins og uppþvottalögur: þau sundra stórum fitudropum í örsmáa dropa.",
+        "Þetta margfaldar yfirborð fitunnar svo brislípasi geti brotið hana niður í fitusýrur og glýseról."
+      ]
+    },
+    papilla: {
+      tag: "Skeifugörn · Hormónastjórnun",
+      title: "Sameiginlegt op og hormónin sekretín og CCK",
+      body: [
+        "Gallrásin og brisrásin sameinast og opnast inn í skeifugörnina (stýrt af Oddi-hringvöðvanum).",
+        "Sýra í skeifugörn örvar sekretín (kallar á bíkarbónat), en fita og prótein örva CCK (kallar á ensím og samdrátt gallblöðru)."
+      ]
+    },
+    brunner: {
+      tag: "Skeifugörn · Slímhúð",
+      title: "Brunner-kirtlar verja vegginn",
+      body: [
+        "Í slímhúðarbeð skeifugarnar eru sérstakir kirtlar (Brunner-kirtlar) sem seyta basísku slími.",
+        "Slímið hjálpar til við að hlutleysa magasýruna strax við innkomu úr maganum."
+      ]
+    }
+  },
+  si: {
+    folds: {
+      tag: "Smáþarmar · Bygging",
+      title: "Þrír hlutar og hringfellingar (plicae circulares)",
+      body: [
+        "Smáþarmarnir skiptast í skeifugörn (~25 cm), ásvelgi (~2,5 m, aðalfrásogssvæðið) og dausvelgi (~3,5 m, endar við ristil).",
+        "Djúpar hringfellingar í slímhúðinni fá fæðuvellinginn til að snúast í spíral, hægja á ferðinni og auka frásogsflötinn."
+      ]
+    },
+    villus: {
+      tag: "Smáþarmar · Þarmatotur",
+      title: "Þarmatotur (villi) klæða alla slímhúðina",
+      body: [
+        "Þarmatotur eru fingurlaga útskot (um 0,5–1 mm á lengd) sem klæða slímhúð smáþarmanna og gefa henni flauelskennda áferð.",
+        "Inni í hverri þarmatotu er háræðanet og ein blinduð sogæð (lacteal) sem flytja næringarefnin burt um leið og þau frásogast."
+      ]
+    },
+    microvilli: {
+      tag: "Smáþarmar · Örþarmatotur",
+      title: "Örþarmatotur (microvilli) mynda burstajaðar",
+      body: [
+        "Á yfirborði hverrar frásogsfrumu eru þúsundir örsmárra útskota (örþarmatotur) sem kallast burstajaðar (brush border).",
+        "Þær margfalda yfirborðsflatarmálið (allt að stærð tennisvallar samtals) og bera burstajaðarensím sem ljúka niðurbroti tvísykra og peptíða."
+      ]
+    },
+    capillaries: {
+      tag: "Smáþarmar · Blóðleiðin",
+      title: "Háræðanet → Lifrarportæð",
+      body: [
+        "Einsykrur (t.d. glúkósi), amínósýrur, vatnsleysanleg vítamín (B og C) og steinefni fara gegnum þekjufrumurnar inn í háræðarnar.",
+        "Þaðan berst blóðið um lifrarportæðina beint til lifrarinnar, sem vinnur úr næringarefnunum áður en þau fara út í almennu blóðrásina."
+      ]
+    },
+    lacteal: {
+      tag: "Smáþarmar · Sogæðaleiðin",
+      title: "Sogæð (lacteal) flytur fitu og fituleysanleg vítamín",
+      body: [
+        "Fitusýrur og fituleysanleg vítamín (A, D, E og K) eru of stór í fituögnum (chylomicrons) til að fara beint í háræðar og fara því í sogæðina (lacteal).",
+        "Vessinn í sogæðunum verður mjólkurhvítur (chyle) og tæmist að lokum í blóðrásina um brjóstrásina við hálsinn."
+      ]
+    }
+  },
+  li: {
+    cecum: {
+      tag: "Ristill · Upphaf",
+      title: "Dausvelgisloka, botnristill og botnlangi",
+      body: [
+        "Dausvelgislokan (ileocecal valve) hleypir leifum úr smáþörmum inn í botnristil (cecum) og hindrar bakflæði.",
+        "Neðan á botnristlinum hangir botnlanginn (appendix), sem inniheldur eitilvef og gagnlegar þarmabakteríur."
+      ]
+    },
+    water: {
+      tag: "Ristill · Vatns- og saltafrásog",
+      title: "Vatns- og saltafrásog breytir vökva í hægðir",
+      body: [
+        "Þótt smáþarmarnir frásogi mest af vatninu tekur ristillinn við um 0,5–1 lítra á dag og endursogar megnið af því ásamt natríum- og klóríðjónum.",
+        "Ef innihaldið fer of hratt í gegn næst ekki að frásoga vatnið (niðurgangur); ef það fer of hægt frásogast of mikið vatn (hægðatregða)."
+      ]
+    },
+    flora: {
+      tag: "Ristill · Þarmabakteríur",
+      title: "Þarmaflóran gerjar trefjar og myndar vítamín",
+      body: [
+        "Milljarðar baktería í ristlinum brjóta niður ómeltaðar trefjar og kolvetni með gerjun (myndar lofttegundir og stuttar fitusýrur).",
+        "Bakteríurnar framleiða einnig K-vítamín (nauðsynlegt fyrir blóðstorknun) og nokkur B-vítamín sem líkaminn frásogar."
+      ]
+    },
+    goblet: {
+      tag: "Ristill · Slímhúð",
+      title: "Engar þarmatotur — en gnægð bikarfrumna",
+      body: [
+        "Ólíkt smáþörmunum hefur ristillinn engar hringfellingar og engar þarmatotur, því þar fer ekki fram frásog próteina, fitu eða kolvetna.",
+        "Í staðinn er slímhúðin full af bikarfrumum (goblet cells) sem seyta slími til að smyrja hægðirnar og verja ristilvegginn."
+      ]
+    },
+    rectum: {
+      tag: "Ristill · Lokastöð",
+      title: "Bugaristill, endaþarmur og hægðalosun",
+      body: [
+        "Ristillinn liggur í ramma um kviðarholið: risaristill upp hægra megin, þversaristill yfir, fallristill niður vinstra megin og S-laga bugaristill inn í endaþarm.",
+        "Þegar saur kemur í endaþarm teygist á veggnum og kallar fram hægðalosunarviðbragð."
+      ]
+    }
+  }
+};
+
+const QUIZ_DATA = [
+  {
+    q: "1. Hvaða hlutverk hefur bíkarbónat í brissafanum sem kemur inn í skeifugörnina?",
+    opts: [
+      "Hlutleysir súrt magamauk svo ensím brissins geti unnið og þarmaveggurinn skemmist ekki",
+      "Sundrar stórum fitudropum í smáa",
+      "Brýtur niður sellulósa í ristlinum",
+      "Veldur samdrætti í sléttum vöðvum legs"
+    ],
+    ans: 0,
+    exp: "Rétt! Magamaukið er mjög súrt (pH ~2) og bíkarbónat frá brisinu hækkar sýrustigið í skeifugörninni."
+  },
+  {
+    q: "2. Hvert fara fitusýrur og fituleysanleg vítamín (A, D, E, K) eftir frásog í smáþörmum?",
+    opts: ["Inn í sogæðina (lacteal) í þarmatotunni", "Beint inn í háræðarnar og lifrarportæðina", "Til baka upp í magann", "Út um nýrun"],
+    ans: 0,
+    exp: "Rétt! Fita og fituleysanleg vítamín fara í sogæðina (lacteal), en einsykrur og amínósýrur fara í háræðarnar og lifrarportæðina."
+  },
+  {
+    q: "3. Hver er helsti byggingarmunurinn á slímhúð smáþarma og ristils?",
+    opts: [
+      "Smáþarmar hafa þarmatotur (villi) til frásogs en ristillinn hefur engar þarmatotur heldur mikið af bikarfrumum",
+      "Ristillinn hefur mun lengri þarmatotur en smáþarmarnir",
+      "Skeifugörnin er hluti af ristlinum",
+      "Bikarfrumur finnast aðeins í maganum"
+    ],
+    ans: 0,
+    exp: "Rétt! Ristillinn þarf ekki stóran frásogsflöt fyrir næringarefni, heldur slím frá bikarfrumum til að flytja hægðir."
+  },
+  {
+    q: "4. Hvaða vítamín mynda þarmabakteríurnar í ristlinum?",
+    opts: ["K-vítamín og sum B-vítamín", "C- og D-vítamín", "A- og E-vítamín", "Engin vítamín"],
+    ans: 0,
+    exp: "Rétt! Þarmaflóran í ristli framleiðir K-vítamín (mikilvægt fyrir storknun) og nokkur B-vítamín."
+  },
+  {
+    q: "5. Hvað gerir gallið sem losnar inn í skeifugörnina?",
+    opts: [
+      "Sundrar stórum fitudropum í örsmáa dropa svo lípasi geti brotið fituna niður",
+      "Klýfur prótein í amínósýrur",
+      "Hlutleysir magasýru með Pepsíni",
+      "Frásogar glúkósa inn í blóðið"
+    ],
+    ans: 0,
+    exp: "Rétt! Gallsölt auka yfirborð fitudropa svo brislípasi komist að til að melta fituna."
+  },
+  {
+    q: "6. Hver er rétt röð hluta ristilsins frá smáþörmum að endaþarmi?",
+    opts: [
+      "Botnristill → risaristill → þversaristill → fallristill → bugaristill → endaþarmur",
+      "Þversaristill → botnristill → fallristill → risaristill → endaþarmur",
+      "Risaristill → bugaristill → þversaristill → botnristill → endaþarmur",
+      "Skeifugörn → ásvelgi → botnristill → dausvelgi → endaþarmur"
+    ],
+    ans: 0,
+    exp: "Rétt! Ristillinn liggur í ramma: botnristill (með botnlanga) → risaristill upp → þversaristill yfir → fallristill niður → bugaristill → endaþarmur."
+  }
+];
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function selectSpot(sec, key) {
+  const item = CONTENT[sec] && CONTENT[sec][key];
+  if (!item) return;
+
+  document.querySelectorAll(`.spot-btn[data-sec="${sec}"]`).forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.key === key);
+  });
+
+  document.querySelectorAll(`.spot-group[data-sec="${sec}"]`).forEach(g => {
+    g.style.opacity = g.dataset.key === key ? "1" : "0.62";
+  });
+
+  const detailEl = document.getElementById(`${sec}Detail`);
+  if (detailEl) {
+    detailEl.innerHTML = `
+      <span class="tag-mini">${esc(item.tag)}</span>
+      <h3>${esc(item.title)}</h3>
+      ${item.body.map(p => `<p>${esc(p)}</p>`).join("")}
+    `;
+  }
+}
+
+document.querySelectorAll("[data-sec][data-key]").forEach(el => {
+  el.addEventListener("click", () => {
+    selectSpot(el.dataset.sec, el.dataset.key);
+  });
+});
+
+// Initialize default selections for all 3 diagrams
+selectSpot("duo", "chyme");
+selectSpot("si", "folds");
+selectSpot("li", "cecum");
+
+// Quiz logic
+let qIdx = 0;
+let score = 0;
+let answered = false;
+
+function renderQuiz() {
+  const item = QUIZ_DATA[qIdx];
+  answered = false;
+  document.getElementById("qCounter").textContent = `${qIdx + 1} / ${QUIZ_DATA.length}`;
+  document.getElementById("qPrompt").textContent = item.q;
+  const fb = document.getElementById("qFeedback");
+  fb.style.display = "none";
+  fb.textContent = "";
+
+  const optsEl = document.getElementById("qOptions");
+  optsEl.innerHTML = "";
+  item.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "q-opt";
+    btn.textContent = opt;
+    btn.addEventListener("click", () => {
+      if (answered) return;
+      answered = true;
+      const isOk = i === item.ans;
+      if (isOk) score++;
+      document.getElementById("qScore").textContent = `Stig: ${score} / ${QUIZ_DATA.length}`;
+      btn.classList.add(isOk ? "ok" : "bad");
+      if (!isOk && optsEl.children[item.ans]) {
+        optsEl.children[item.ans].classList.add("ok");
+      }
+      fb.style.display = "block";
+      fb.style.borderLeft = `4px solid ${isOk ? "#86efac" : "#fca5a5"}`;
+      fb.textContent = item.exp;
+    });
+    optsEl.appendChild(btn);
+  });
+}
+
+document.getElementById("qNextBtn").addEventListener("click", () => {
+  qIdx = (qIdx + 1) % QUIZ_DATA.length;
+  renderQuiz();
+});
+
+renderQuiz();
+</script>
+</body>
+</html>
